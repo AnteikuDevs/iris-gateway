@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="t3">
+  <title id="t3">Berhasil terhubung</title>
+  <style>
+    .ring {
+      fill: none;
+      stroke: #F97316;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      animation: draw-ring 0.9s ease-out forwards;
+    }
+    .tick {
+      fill: none;
+      stroke: #EA580C;
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 90;
+      stroke-dashoffset: 90;
+      animation: draw-tick 0.5s ease-out 0.8s forwards;
+    }
+    .fill {
+      fill: #FFF7ED;
+      transform-origin: 80px 80px;
+      transform: scale(0.6);
+      opacity: 0;
+      animation: pop 0.5s ease-out 0.6s forwards;
+    }
+    @keyframes draw-ring { to { stroke-dashoffset: 0; } }
+    @keyframes draw-tick { to { stroke-dashoffset: 0; } }
+    @keyframes pop {
+      to { transform: scale(1); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ring, .tick, .fill { animation: none; stroke-dashoffset: 0; transform: none; opacity: 1; }
+    }
+  </style>
+
+  <circle class="fill" cx="80" cy="80" r="64"/>
+  <circle class="ring" cx="80" cy="80" r="70"/>
+  <path class="tick" d="M52 84 L72 104 L110 62"/>
+</svg>

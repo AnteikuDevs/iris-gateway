@@ -1,0 +1,2 @@
+/** @type {import('tailwindcss').Config} */
+export default { content: ['./index.html', './src/**/*.{ts,tsx}'], safelist: ['bg-brand-500', 'hover:bg-brand-600', 'text-brand-700', 'bg-brand-50', 'border-brand-200', 'text-ink-900', 'text-ink-600', 'shadow-soft'], theme: { extend: { colors: { brand: { 50: '#FFF7ED', 100: '#FFEDD5', 200: '#FED7AA', 500: '#F97316', 600: '#EA580C', 700: '#C2410C' }, ink: { 900: '#1F2937', 600: '#4B5563', 400: '#9CA3AF' }, success: '#16A34A', danger: '#DC2626' }, boxShadow: { soft: '0 10px 30px -12px rgba(234, 88, 12, 0.25)' } } }, plugins: [] };

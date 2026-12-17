@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.wwebjs_auth/
+.wwebjs_cache/
+data/
+apps/server/dev.db
+*.log
+*.tsbuildinfo
+.DS_Store

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="IRIS WIGA — interwoven relay">
+  <title>IRIS WIGA — interwoven relay</title>
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      animate {
+        display: none;
+      }
+    }
+  </style>
+
+  <!-- Three interwoven relay ribbons, inspired by the supplied reference. -->
+  <g fill="none" stroke-linecap="round" stroke-width="12">
+    <ellipse cx="64" cy="64" rx="25" ry="43" stroke="#17264E" stroke-dasharray="160 112" transform="rotate(-42 64 64)">
+      <animate attributeName="stroke-dashoffset" values="0;10;0" dur="6s" repeatCount="indefinite" />
+    </ellipse>
+    <ellipse cx="64" cy="64" rx="25" ry="43" stroke="#3658CC" stroke-dasharray="160 112" stroke-dashoffset="88" transform="rotate(42 64 64)">
+      <animate attributeName="stroke-dashoffset" values="88;78;88" dur="6s" repeatCount="indefinite" />
+    </ellipse>
+    <ellipse cx="64" cy="64" rx="25" ry="43" stroke="#2CB8AE" stroke-dasharray="160 112" stroke-dashoffset="176" transform="rotate(90 64 64)">
+      <animate attributeName="stroke-dashoffset" values="176;166;176" dur="6s" repeatCount="indefinite" />
+    </ellipse>
+  </g>
+
+  <!-- Small relay core anchors the woven paths. -->
+  <circle cx="64" cy="64" r="5" fill="#FFFFFF" />
+  <circle cx="64" cy="64" r="3" fill="#17264E">
+    <animate attributeName="r" values="3;4;3" dur="2.4s" repeatCount="indefinite" />
+  </circle>
+</svg>

@@ -1,0 +1,282 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  passwordHash String     @map("password_hash")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  sessions     Session[]
+  workspace    Workspace? @relation("AdminWorkspace")
+
+  @@map("admins")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  name         String
+  passwordHash String     @map("password_hash")
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  sessions     Session[]
+  workspace    Workspace? @relation("UserWorkspace")
+
+  @@map("users")
+}
+
+model Workspace {
+  id              String              @id @default(cuid())
+  adminId         String?             @unique @map("admin_id")
+  userId          String?             @unique @map("user_id")
+  createdAt       DateTime            @default(now()) @map("created_at")
+  admin           Admin?              @relation("AdminWorkspace", fields: [adminId], references: [id], onDelete: Cascade)
+  user            User?               @relation("UserWorkspace", fields: [userId], references: [id], onDelete: Cascade)
+  apiKeys         ApiKey[]
+  instances       Instance[]
+  messageLogs     MessageLog[]
+  templates       MessageTemplate[]
+  polls           PollTemplate[]
+  submissionForms SubmissionForm[]
+  submissionEntries SubmissionEntry[]
+  autoReplySetting AutoReplySetting?
+  autoReplyRules  AutoReplyRule[]
+  faqQuestions    FaqQuestion[]
+
+  @@map("workspaces")
+}
+
+model Session {
+  id        String   @id
+  adminId   String?  @map("admin_id")
+  userId    String?  @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  admin     Admin?   @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+  @@index([userId])
+}
+
+model ApiKey {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  instanceId  String?   @map("instance_id")
+  name        String
+  prefix      String
+  hash        String    @unique
+  encryptedSecret String?   @map("encrypted_secret")
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  instance    Instance? @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  messageLogs MessageLog[]
+
+  @@map("api_keys")
+  @@index([workspaceId])
+  @@index([instanceId])
+}
+
+model Instance {
+  id          String       @id @default(cuid())
+  workspaceId String       @map("workspace_id")
+  label       String
+  phone       String?
+  status      String       @default("CREATED")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  messageLogs MessageLog[]
+  autoReplyRules AutoReplyRule[]
+  apiKeys     ApiKey[]
+  submissionEntries SubmissionEntry[]
+
+  @@map("instances")
+  @@index([workspaceId])
+}
+
+model MessageLog {
+  id          String    @id
+  workspaceId String    @map("workspace_id")
+  instanceId  String?   @map("instance_id")
+  apiKeyId    String?   @map("api_key_id")
+  to          String
+  status      String    @default("queued")
+  errorCode   String?   @map("error_code")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  instance    Instance? @relation(fields: [instanceId], references: [id], onDelete: SetNull)
+  apiKey      ApiKey?   @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+
+  @@map("message_logs")
+  @@index([workspaceId])
+}
+
+model MessageTemplate {
+  id          String   @id @default(cuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  content     String
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, name])
+  @@map("message_templates")
+  @@index([workspaceId])
+}
+
+model AutoReplySetting {
+  id              String    @id @default(cuid())
+  workspaceId     String    @unique @map("workspace_id")
+  enabled         Boolean   @default(false)
+  fallbackEnabled Boolean   @default(false) @map("fallback_enabled")
+  fallbackMessage String?   @map("fallback_message")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("auto_reply_settings")
+}
+
+model AutoReplyRule {
+  id          String        @id @default(cuid())
+  workspaceId String        @map("workspace_id")
+  instanceId  String?       @map("instance_id")
+  pollId      String?       @map("poll_id")
+  submissionId String?      @map("submission_id")
+  keyword     String
+  matchMode   String        @default("contains") @map("match_mode")
+  responseType String       @default("text") @map("response_type")
+  response    String
+  enabled     Boolean       @default(true)
+  priority    Int           @default(0)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  instance    Instance?     @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  poll        PollTemplate? @relation(fields: [pollId], references: [id], onDelete: Restrict)
+  submission  SubmissionForm? @relation(fields: [submissionId], references: [id], onDelete: Restrict)
+
+  @@map("auto_reply_rules")
+  @@index([workspaceId, enabled, priority])
+}
+
+model PollTemplate {
+  id                   String               @id @default(cuid())
+  workspaceId          String               @map("workspace_id")
+  name                 String
+  question             String
+  allowMultipleAnswers Boolean              @default(false) @map("allow_multiple_answers")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+  workspace            Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  options              PollTemplateOption[]
+  autoReplyRules       AutoReplyRule[]
+
+  @@unique([workspaceId, name])
+  @@map("poll_templates")
+  @@index([workspaceId])
+}
+
+model PollTemplateOption {
+  id             String       @id @default(cuid())
+  pollTemplateId String       @map("poll_template_id")
+  text           String
+  position       Int          @default(0)
+  pollTemplate   PollTemplate @relation(fields: [pollTemplateId], references: [id], onDelete: Cascade)
+
+  @@unique([pollTemplateId, position])
+  @@map("poll_template_options")
+}
+
+model SubmissionForm {
+  id                String             @id @default(cuid())
+  workspaceId       String             @map("workspace_id")
+  name              String
+  completionMessage String             @default("Terima kasih! Data Anda sudah kami terima.") @map("completion_message")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  workspace         Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  questions         SubmissionQuestion[]
+  entries           SubmissionEntry[]
+  autoReplyRules    AutoReplyRule[]
+
+  @@unique([workspaceId, name])
+  @@map("submission_forms")
+  @@index([workspaceId])
+}
+
+model SubmissionQuestion {
+  id        String         @id @default(cuid())
+  formId    String         @map("form_id")
+  question  String
+  position  Int            @default(0)
+  form      SubmissionForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@unique([formId, position])
+  @@map("submission_questions")
+}
+
+model SubmissionEntry {
+  id          String             @id @default(cuid())
+  workspaceId String             @map("workspace_id")
+  instanceId  String?            @map("instance_id")
+  formId      String             @map("form_id")
+  formName    String             @map("form_name")
+  senderPhone String             @map("sender_phone")
+  questionsSnapshot String       @map("questions_snapshot")
+  completionMessage String       @map("completion_message")
+  status      String             @default("in_progress")
+  currentIndex Int               @default(0) @map("current_index")
+  expiresAt   DateTime           @map("expires_at")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  completedAt DateTime?          @map("completed_at")
+  workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  instance    Instance?          @relation(fields: [instanceId], references: [id], onDelete: SetNull)
+  form        SubmissionForm     @relation(fields: [formId], references: [id], onDelete: Restrict)
+  answers     SubmissionAnswer[]
+
+  @@map("submission_entries")
+  @@index([workspaceId, instanceId, senderPhone, status, expiresAt])
+  @@index([workspaceId, createdAt])
+}
+
+model SubmissionAnswer {
+  id        String          @id @default(cuid())
+  entryId   String          @map("entry_id")
+  question  String
+  answer    String
+  position  Int             @default(0)
+  createdAt DateTime        @default(now()) @map("created_at")
+  entry     SubmissionEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@unique([entryId, position])
+  @@map("submission_answers")
+}
+
+model FaqQuestion {
+  id          String        @id @default(cuid())
+  workspaceId String        @map("workspace_id")
+  parentId    String?       @map("parent_id")
+  question    String
+  answer      String?
+  keyword     String?
+  position    Int           @default(0)
+  enabled     Boolean       @default(true)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parent      FaqQuestion?  @relation("FaqTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children    FaqQuestion[] @relation("FaqTree")
+
+  @@map("faq_questions")
+  @@index([workspaceId, parentId, position])
+}

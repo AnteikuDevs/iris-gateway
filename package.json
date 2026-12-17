@@ -1,0 +1,29 @@
+{
+  "name": "wa-gateway",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "20.x" },
+  "workspaces": ["apps/server", "apps/web"],
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c orange,blue \"npm run dev --workspace=apps/server\" \"npm run dev --workspace=apps/web\"",
+    "build": "npm run build --workspace=apps/server && npm run build --workspace=apps/web",
+    "lint": "eslint apps/server/src apps/web/src --ext .ts,.tsx",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "seed": "npm run seed --workspace=apps/server",
+    "postinstall": "prisma generate --schema apps/server/prisma/schema.prisma"
+  },
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "@eslint/js": "^9.18.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.18.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.18",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript-eslint": "^8.20.0",
+    "vitest": "^4.1.12"
+  }
+}
