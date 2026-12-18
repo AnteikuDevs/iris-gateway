@@ -1384,24 +1384,37 @@ export function createApp(driver: SessionDriver = new MockDriver()) {
     const parsed = z
       .object({
         phone: z.string().max(20),
-        message: z.string().min(1).max(4096).optional(),
+        message: z.preprocess(
+          (value) => (value === null ? undefined : value),
+          z.string().min(1).max(4096).optional(),
+        ),
         // Clients often serialize an unset optional field as null or an empty string.
         // Treat those values as omitted so a plain `message` request remains valid.
         template_id: z.preprocess(
           (value) => (value === null || value === '' ? undefined : value),
           z.string().min(1).optional(),
         ),
-        parameters: z.record(z.string(), z.string().max(1000)).optional(),
-        instance_id: z.string().optional(),
+        parameters: z.preprocess(
+          (value) => (value === null ? undefined : value),
+          z.record(z.string(), z.string().max(1000)).optional(),
+        ),
+        instance_id: z.preprocess(
+          (value) => (value === null || value === '' ? undefined : value),
+          z.string().optional(),
+        ),
       })
       .safeParse(req.body);
-    if (!parsed.success)
+    if (!parsed.success) {
+      const details = parsed.error.issues
+        .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
+        .join('; ');
       return internalError(
         res,
         'INVALID_BODY',
-        'Body tidak valid. Isi phone dan message, atau phone dan template_id.',
+        `Body tidak valid${details ? ` (${details})` : ''}. Gunakan phone dan message, atau phone dan template_id.`,
         400,
       );
+    }
     if (Boolean(parsed.data.message) === Boolean(parsed.data.template_id))
       return internalError(
         res,
