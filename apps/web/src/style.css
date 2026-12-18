@@ -884,6 +884,31 @@ p {
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
 }
+.sidebar-logout {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 0 13px;
+  border: 1px solid rgba(255,  255, 255, 0.24);
+  border-radius: 13px;
+  background: rgba(154, 52, 18, 0.14);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+.sidebar-logout:hover {
+  transform: translateX(3px);
+  background: rgba(154, 52, 18, 0.28);
+}
+.sidebar-logout .nav-icon {
+  color: rgba(255, 255, 255, 0.84);
+}
 .content {
   width: min(1120px, 100%);
   margin: 0 auto;
@@ -1877,15 +1902,46 @@ p {
     display: none;
   }
   .layout {
-    display: block;
+    display: grid;
     min-height: calc(100vh - 72px);
-    padding: 8px 0 0;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 8px 0;
   }
   .sidebar {
+    position: sticky;
+    top: 80px;
+    display: flex;
+    height: calc(100dvh - 92px);
+    min-height: 0;
+    gap: 6px;
+    padding: 10px 5px;
+    border-radius: 17px;
+  }
+  .sidebar .eyebrow {
     display: none;
   }
+  .sidebar a,
+  .sidebar-logout {
+    min-height: 44px;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    border-radius: 12px;
+  }
+  .sidebar a > span,
+  .sidebar-logout > span {
+    display: none;
+  }
+  .sidebar .nav-icon {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
   .content {
-    padding: 27px 18px 98px;
+    width: 100%;
+    min-width: 0;
+    padding: 24px 8px 36px;
   }
   .page-heading {
     align-items: flex-start;
@@ -1947,41 +2003,7 @@ p {
     width: 100%;
   }
   .bottom-nav {
-    position: fixed;
-    z-index: 8;
-    right: 0;
-    bottom: max(8px, env(safe-area-inset-bottom));
-    left: 0;
-    display: flex;
-    min-height: 66px;
-    align-items: center;
-    justify-content: space-around;
-    margin: 0 10px;
-    border: 1px solid rgba(255, 255, 255, 0.88);
-    border-radius: 19px;
-    background: rgba(255, 255, 255, 0.76);
-    box-shadow:
-      0 12px 36px rgba(41, 37, 36, 0.13),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    padding-bottom: max(0px, env(safe-area-inset-bottom));
-    backdrop-filter: blur(22px) saturate(155%);
-    -webkit-backdrop-filter: blur(22px) saturate(155%);
-  }
-  .bottom-nav a,
-  .bottom-nav button {
-    display: inline-flex;
-    min-width: 52px;
-    min-height: 48px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    border: 0;
-    border-radius: 12px;
-    background: transparent;
-    color: #6b7280;
-    font-size: 10px;
-    font-weight: 600;
+    display: none;
   }
   .bottom-nav .nav-icon {
     width: 18px;

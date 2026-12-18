@@ -977,7 +977,7 @@ function Login() {
     </main>
   );
 }
-type NavigationIcon = 'device' | 'send' | 'template' | 'automation' | 'poll' | 'submission' | 'faq' | 'users';
+type NavigationIcon = 'device' | 'send' | 'template' | 'automation' | 'poll' | 'submission' | 'faq' | 'users' | 'logout';
 function NavigationGlyph({ icon }: { icon: NavigationIcon }) {
   const paths: Record<NavigationIcon, React.ReactNode> = {
     device: (
@@ -1027,6 +1027,12 @@ function NavigationGlyph({ icon }: { icon: NavigationIcon }) {
         <path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20" />
         <circle cx="9.5" cy="7.5" r="3.5" />
         <path d="M17 11a3.5 3.5 0 1 0-1-6.8M21 20v-1.5a4 4 0 0 0-3-3.9" />
+      </>
+    ),
+    logout: (
+      <>
+        <path d="M10 17l5-5-5-5M15 12H3" />
+        <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
       </>
     ),
   };
@@ -1090,7 +1096,7 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
         <aside className="sidebar">
           <span className="eyebrow">WORKSPACE</span>
           {links.map(({ to, label, icon }) => (
-            <NavLink key={to} to={to} end={to === '/dashboard'}>
+            <NavLink key={to} to={to} end={to === '/dashboard'} aria-label={label} title={label}>
               <NavigationGlyph icon={icon} />
               <span>{label}</span>
             </NavLink>
@@ -1098,12 +1104,16 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
           {showAdmin && (
             <>
               <span className="eyebrow admin-menu-label">ADMIN</span>
-              <NavLink to="/admin">
+              <NavLink to="/admin" aria-label="Pengguna" title="Pengguna">
                 <NavigationGlyph icon="users" />
                 <span>Pengguna</span>
               </NavLink>
             </>
           )}
+          <button className="sidebar-logout" onClick={() => void logout()} aria-label="Keluar" title="Keluar">
+            <NavigationGlyph icon="logout" />
+            <span>Keluar</span>
+          </button>
         </aside>
         <main className="content">{children}</main>
       </div>
