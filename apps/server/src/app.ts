@@ -1385,14 +1385,30 @@ export function createApp(driver: SessionDriver = new MockDriver()) {
       .object({
         phone: z.string().max(20),
         message: z.string().min(1).max(4096).optional(),
-        template_id: z.string().min(1).optional(),
+        // Clients often serialize an unset optional field as null or an empty string.
+        // Treat those values as omitted so a plain `message` request remains valid.
+        template_id: z.preprocess(
+          (value) => (value === null || value === '' ? undefined : value),
+          z.string().min(1).optional(),
+        ),
         parameters: z.record(z.string(), z.string().max(1000)).optional(),
         instance_id: z.string().optional(),
       })
-      .refine((data) => Boolean(data.message) !== Boolean(data.template_id))
       .safeParse(req.body);
     if (!parsed.success)
-      return internalError(res, 'INVALID_BODY', 'Isi pesan atau template wajib dipilih.', 400);
+      return internalError(
+        res,
+        'INVALID_BODY',
+        'Body tidak valid. Isi phone dan message, atau phone dan template_id.',
+        400,
+      );
+    if (Boolean(parsed.data.message) === Boolean(parsed.data.template_id))
+      return internalError(
+        res,
+        'INVALID_BODY',
+        'Kirim tepat salah satu: message untuk teks langsung atau template_id untuk template.',
+        400,
+      );
     let message = parsed.data.message;
     if (parsed.data.template_id) {
       const template = await prisma.messageTemplate.findFirst({
