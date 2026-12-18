@@ -1381,6 +1381,13 @@ export function createApp(driver: SessionDriver = new MockDriver()) {
     res: Response,
     identity: { workspaceId: string; keyId?: string; instanceId?: string },
   ) => {
+    const body =
+      req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+        ? {
+            ...req.body,
+            phone: req.body.phone ?? req.body.phone_number ?? req.body.to ?? req.body.number,
+          }
+        : req.body;
     const parsed = z
       .object({
         phone: z.string().max(20),
@@ -1403,7 +1410,7 @@ export function createApp(driver: SessionDriver = new MockDriver()) {
           z.string().optional(),
         ),
       })
-      .safeParse(req.body);
+      .safeParse(body);
     if (!parsed.success) {
       const details = parsed.error.issues
         .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
@@ -1411,7 +1418,7 @@ export function createApp(driver: SessionDriver = new MockDriver()) {
       return internalError(
         res,
         'INVALID_BODY',
-        `Body tidak valid${details ? ` (${details})` : ''}. Gunakan phone dan message, atau phone dan template_id.`,
+        `Body tidak valid${details ? ` (${details})` : ''}. Gunakan phone (atau phone_number, to, number) dan message, atau template_id. Pastikan Content-Type: application/json.`,
         400,
       );
     }
