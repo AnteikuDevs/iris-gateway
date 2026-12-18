@@ -42,6 +42,7 @@ export function createApp(driver: SessionDriver = new MockDriver()) {
       .catch((cause) => console.error('Gagal menyimpan status instance:', cause));
   });
   const app = express();
+  app.set('trust proxy', 1);
   app.use(
     helmet({
       contentSecurityPolicy: {

@@ -1,0 +1,53 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      args:
+        INSTALL_CHROMIUM: ${INSTALL_CHROMIUM:-1}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL:-file:/data/db/iris-wiga.db}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env or Coolify}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?Set ADMIN_USERNAME in .env or Coolify}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env or Coolify}
+      WA_DRIVER: ${WA_DRIVER:-real}
+      WA_SESSION_DIR: ${WA_SESSION_DIR:-/data/sessions}
+      PUPPETEER_EXECUTABLE_PATH: ${PUPPETEER_EXECUTABLE_PATH:-/usr/bin/chromium}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://iris.itbwigalumajang.ac.id}
+      WEB_ORIGIN: ${WEB_ORIGIN:-https://iris.itbwigalumajang.ac.id}
+      API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-60}
+      DAILY_MESSAGE_LIMIT: ${DAILY_MESSAGE_LIMIT:-500}
+    expose:
+      - "3000"
+    shm_size: 1gb
+    volumes:
+      - iris_db:/data/db
+      - iris_sessions:/data/sessions
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/auth/me').then((r) => process.exit(r.status === 401 ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    expose:
+      - "80"
+
+volumes:
+  iris_db:
+  iris_sessions:
