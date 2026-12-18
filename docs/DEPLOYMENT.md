@@ -50,7 +50,7 @@ services:
     restart: unless-stopped
     env_file: .env
     volumes:
-      - ./data/db:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
 
   nginx:
     image: nginx:1.27-alpine
@@ -143,13 +143,13 @@ docker compose exec server node scripts/create-admin.js
 ## Backup
 
 Backup **harus** mencakup:
-- `data/db/` (atau dump PostgreSQL harian)
+- PostgreSQL (gunakan `pg_dump`, bukan menyalin volume saat database aktif)
 - `data/sessions/` (tanpa ini semua user harus scan ulang)
 
 Contoh cron harian:
 
 ```bash
-0 2 * * * tar -czf /backup/wa-gateway-$(date +\%F).tar.gz /opt/wa-gateway/data
+0 2 * * * docker compose exec -T db pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" | gzip > "/backup/wa-gateway-db-$(date +\%F).sql.gz"
 ```
 
 Enkripsi backup sebelum dipindahkan ke penyimpanan lain.

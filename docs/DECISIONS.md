@@ -2,7 +2,7 @@
 
 - Tabel `Session` ditambahkan selain tabel domain yang diminta karena dokumen keamanan mensyaratkan cookie sesi yang bisa dicabut saat logout dan memiliki masa berlaku 12 jam.
 - `MessageLog` hanya menyimpan tujuan, status, user/key/instance, dan kode error; isi pesan tidak disimpan agar selaras dengan kebijakan logging di `docs/SECURITY.md`.
-- ID disimpan sebagai string `cuid` dan relasi memakai foreign key, sehingga schema mudah dipindah dari SQLite ke PostgreSQL.
+- Database aplikasi menggunakan PostgreSQL; ID disimpan sebagai string `cuid` dan relasi memakai foreign key.
 - Driver mock menganggap nomor terdaftar dan pengiriman berhasil, tetapi device baru tidak otomatis tersambung; tombol Hubungkan memicu QR demo yang tidak dapat dipindai dan status berhenti di `QR_PENDING`. Status `READY` hanya datang dari event `ready` driver WhatsApp real (atau sesi real tersimpan yang dipulihkan). Driver `real` hanya diaktifkan dengan `WA_DRIVER=real`.
 - Driver `real` memakai commit upstream `whatsapp-web.js` `38eb45b` karena perbaikan `/login/` telah di-merge upstream tetapi belum tersedia di rilis npm. WhatsApp Web terbaru memakai rute `/login/` dan service worker dapat mengabaikan HTML versi lama yang dipin, jadi pin versi bukan solusi stabil. Kembali ke rilis npm setelah perbaikan tersedia di release resmi. Profil autentikasi sesi lama tidak dihapus otomatis.
 - Commit driver dipasang sebagai source tarball GitHub agar npm tidak menjalankan seluruh proses `prepare` dari clone repository upstream. Puppeteer tidak mengunduh browser saat install; runtime memakai Chrome/Chromium yang sudah terpasang sesuai `PUPPETEER_EXECUTABLE_PATH`.

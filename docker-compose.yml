@@ -1,4 +1,19 @@
 services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wa_gateway}
+      POSTGRES_USER: ${POSTGRES_USER:-wa_gateway}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or Coolify}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wa_gateway} -d ${POSTGRES_DB:-wa_gateway}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   server:
     build:
       context: .
@@ -9,7 +24,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: 3000
-      DATABASE_URL: ${DATABASE_URL:-file:/data/db/iris-wiga.db}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-wa_gateway}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-wa_gateway}?schema=public}
       SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env or Coolify}
       ADMIN_USERNAME: ${ADMIN_USERNAME:?Set ADMIN_USERNAME in .env or Coolify}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env or Coolify}
@@ -22,9 +37,11 @@ services:
       DAILY_MESSAGE_LIMIT: ${DAILY_MESSAGE_LIMIT:-500}
     expose:
       - "3000"
+    depends_on:
+      db:
+        condition: service_healthy
     shm_size: 1gb
     volumes:
-      - iris_db:/data/db
       - iris_sessions:/data/sessions
     healthcheck:
       test:
@@ -49,5 +66,5 @@ services:
       - "80"
 
 volumes:
-  iris_db:
+  postgres_data:
   iris_sessions:

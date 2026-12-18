@@ -7,7 +7,7 @@ services:
     environment:
       NODE_ENV: development
       WA_DRIVER: mock
-      DATABASE_URL: file:/data/db/iris-wiga-local.db
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wa_gateway}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-wa_gateway}?schema=public
       WA_SESSION_DIR: /data/sessions
       CORS_ORIGIN: http://localhost:8080
       WEB_ORIGIN: http://localhost:8080
