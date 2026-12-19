@@ -2302,40 +2302,52 @@ function AutoReplyPage({ admin = false }: { admin?: boolean }) {
       setError(cause instanceof Error ? cause.message : 'Aturan gagal dihapus.');
     }
   }
+  const activeRuleCount = rules.filter((rule) => rule.enabled).length;
   return (
     <Shell admin={admin}>
-      <div className="page-heading device-heading">
+      <div className="page-heading device-heading auto-reply-heading">
         <div>
           <p className="eyebrow">WORKSPACE / AUTOMATION</p>
           <h1>Auto-reply</h1>
-          <p className="muted">Atur balasan kata kunci dan rangkaian submenu responder.</p>
+          <p className="muted">Atur balasan otomatis untuk kata kunci dan alur percakapan Anda.</p>
         </div>
         <Button onClick={() => openRule()}>Tambah aturan</Button>
       </div>
       {error && <ToastNotice key={error} message={error} />}
       {saved && <ToastNotice key="auto-reply-saved" message="Pengaturan auto-reply tersimpan." type="success" onDismiss={() => setSaved(false)} />}
-      <Card className="responder-card">
-        <div className="section-heading">
-          <div>
-            <h2>Pengaturan umum</h2>
-            <p className="muted">{enabled ? 'Auto-reply aktif' : 'Auto-reply nonaktif'}</p>
-          </div>
-          <Button className="secondary" onClick={() => setSettingsOpen(true)}>
-            Atur auto-reply
-          </Button>
+      <section className="auto-reply-overview responder-card">
+        <div className="auto-reply-overview-icon"><NavigationGlyph icon="automation" /></div>
+        <div className="auto-reply-overview-copy">
+          <span className="auto-reply-overline">STATUS OTOMATISASI</span>
+          <h2>{enabled ? 'Siap merespons pesan' : 'Auto-reply sedang dijeda'}</h2>
+          <p>{enabled ? 'Aturan aktif akan membalas pesan masuk secara otomatis.' : 'Aktifkan auto-reply untuk mulai mengirim balasan otomatis.'}</p>
         </div>
-        {fallbackEnabled && <p className="muted">Balasan default: {fallbackMessage}</p>}
-      </Card>
-      <Card className="users-card responder-card">
+        <div className="auto-reply-overview-actions">
+          <span className={`auto-reply-status ${enabled ? 'is-enabled' : ''}`}><i aria-hidden="true" />{enabled ? 'Aktif' : 'Nonaktif'}</span>
+          <Button className="secondary" onClick={() => setSettingsOpen(true)}>Pengaturan</Button>
+        </div>
+        {fallbackEnabled && <div className="auto-reply-fallback"><span>Balasan default</span><p>{fallbackMessage}</p></div>}
+      </section>
+      <div className="auto-reply-metrics">
+        <div className="auto-reply-metric responder-card"><span>Total aturan</span><strong>{rules.length}</strong><small>balasan terkonfigurasi</small></div>
+        <div className="auto-reply-metric responder-card"><span>Aturan aktif</span><strong>{activeRuleCount}</strong><small>siap merespons pesan</small></div>
+        <div className="auto-reply-metric responder-card"><span>Balasan default</span><strong className="auto-reply-metric-state">{fallbackEnabled ? 'Aktif' : 'Nonaktif'}</strong><small>untuk pesan tanpa kecocokan</small></div>
+      </div>
+      <Card className="users-card responder-card auto-reply-rules-card">
         <div className="section-heading">
-          <h2>Aturan kata kunci</h2>
-          <span>{rules.length} aturan</span>
+          <div><h2>Aturan balasan</h2><p className="muted">Kata kunci, polling, dan formulir untuk pesan masuk.</p></div>
+          <span className="auto-reply-count">{rules.length} aturan</span>
         </div>
         {rules.length ? (
           rules.map((rule) => (
-            <div className="template-row" key={rule.id}>
+            <div className="template-row auto-reply-rule-row" key={rule.id}>
               <div>
-                <b>{rule.keyword === '*' ? 'Semua pesan' : rule.keyword}</b>
+                <div className="auto-reply-rule-title">
+                  <b>{rule.keyword === '*' ? 'Semua pesan' : rule.keyword}</b>
+                  <span className={`auto-reply-rule-kind kind-${rule.responseType}`}>
+                    {rule.responseType === 'poll' ? 'Polling' : rule.responseType === 'submission' ? 'Submission' : 'Teks'}
+                  </span>
+                </div>
                 <p>
                   {rule.responseType === 'poll'
                     ? `Polling: ${rule.poll?.name ?? 'Polling terpilih'}`
@@ -2343,7 +2355,7 @@ function AutoReplyPage({ admin = false }: { admin?: boolean }) {
                       ? `Submission: ${rule.submission?.name ?? 'Form terpilih'}`
                       : rule.response}
                 </p>
-                <small>
+                <small className="auto-reply-rule-meta">
                   {autoReplyMatchModes.find((mode) => mode.value === rule.matchMode)?.label ?? 'Mengandung pesan'} ·{' '}
                   {rule.instanceId
                     ? (instances.find((item) => item.id === rule.instanceId)?.label ?? 'Device')
@@ -2351,7 +2363,8 @@ function AutoReplyPage({ admin = false }: { admin?: boolean }) {
                   · Prioritas {rule.priority} · {rule.enabled ? 'Aktif' : 'Nonaktif'}
                 </small>
               </div>
-              <div className="form-actions">
+              <div className="form-actions auto-reply-rule-actions">
+                <span className={`auto-reply-rule-state ${rule.enabled ? 'is-enabled' : ''}`}>{rule.enabled ? 'Aktif' : 'Nonaktif'}</span>
                 <Button className="secondary compact" onClick={() => openRule(rule)}>
                   Ubah
                 </Button>
