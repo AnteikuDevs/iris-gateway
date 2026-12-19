@@ -2196,6 +2196,7 @@ function TemplatesPage({ admin = false }: { admin?: boolean }) {
 }
 
 function AutoReplyPage({ admin = false }: { admin?: boolean }) {
+  const [mobilePanel, setMobilePanel] = useState<'summary' | 'rules'>('summary');
   const [enabled, setEnabled] = useState(false);
   const [fallbackEnabled, setFallbackEnabled] = useState(false);
   const [fallbackMessage, setFallbackMessage] = useState('');
@@ -2336,6 +2337,34 @@ function AutoReplyPage({ admin = false }: { admin?: boolean }) {
       </div>
       {error && <ToastNotice key={error} message={error} />}
       {saved && <ToastNotice key="auto-reply-saved" message="Pengaturan auto-reply tersimpan." type="success" onDismiss={() => setSaved(false)} />}
+      <div className="auto-reply-mobile-tabs" role="tablist" aria-label="Menu auto-reply">
+        <span className={`auto-reply-mobile-indicator ${mobilePanel === 'rules' ? 'is-right' : ''}`} aria-hidden="true" />
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePanel === 'summary'}
+          aria-controls="auto-reply-summary-panel"
+          className={mobilePanel === 'summary' ? 'is-selected' : ''}
+          onClick={() => setMobilePanel('summary')}
+        >
+          Ringkasan
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePanel === 'rules'}
+          aria-controls="auto-reply-rules-panel"
+          className={mobilePanel === 'rules' ? 'is-selected' : ''}
+          onClick={() => setMobilePanel('rules')}
+        >
+          Aturan <span>{rules.length}</span>
+        </button>
+      </div>
+      <div
+        id="auto-reply-summary-panel"
+        role="tabpanel"
+        className={`auto-reply-mobile-panel ${mobilePanel === 'summary' ? 'is-active' : ''}`}
+      >
       <section className="auto-reply-overview responder-card">
         <div className="auto-reply-overview-icon"><NavigationGlyph icon="automation" /></div>
         <div className="auto-reply-overview-copy">
@@ -2354,6 +2383,12 @@ function AutoReplyPage({ admin = false }: { admin?: boolean }) {
         <div className="auto-reply-metric responder-card"><span>Aturan aktif</span><strong>{activeRuleCount}</strong><small>siap merespons pesan</small></div>
         <div className="auto-reply-metric responder-card"><span>Balasan default</span><strong className="auto-reply-metric-state">{fallbackEnabled ? 'Aktif' : 'Nonaktif'}</strong><small>untuk pesan tanpa kecocokan</small></div>
       </div>
+      </div>
+      <div
+        id="auto-reply-rules-panel"
+        role="tabpanel"
+        className={`auto-reply-mobile-panel ${mobilePanel === 'rules' ? 'is-active' : ''}`}
+      >
       <Card className="users-card responder-card auto-reply-rules-card">
         <div className="section-heading">
           <div><h2>Aturan balasan</h2><p className="muted">Kata kunci, polling, dan formulir untuk pesan masuk.</p></div>
@@ -2402,6 +2437,7 @@ function AutoReplyPage({ admin = false }: { admin?: boolean }) {
           <EmptyState title="Belum ada aturan" detail="Buat aturan kata kunci pertama Anda." />
         )}
       </Card>
+      </div>
       {settingsOpen && (
         <Dialog
           title="Pengaturan auto-reply"
