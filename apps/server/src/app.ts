@@ -462,8 +462,20 @@ export function createApp(driver: SessionDriver = new MockDriver()) {
     res.json({ success: true, data: { logged_out: true } });
   });
   app.get('/api/auth/me', auth, async (_req, res) => {
-    const { role, workspaceId } = res.locals.principal as Principal;
-    res.json({ success: true, data: { role, workspace_id: workspaceId } });
+    const { id, role, workspaceId } = res.locals.principal as Principal;
+    const account =
+      role === 'admin'
+        ? await prisma.admin.findUnique({ where: { id }, select: { username: true } })
+        : await prisma.user.findUnique({ where: { id }, select: { username: true, name: true } });
+    res.json({
+      success: true,
+      data: {
+        role,
+        username: account?.username ?? '',
+        name: account && 'name' in account ? account.name : account?.username ?? '',
+        workspace_id: workspaceId,
+      },
+    });
   });
   app.get('/api/admin/users', requireRole('admin'), async (_req, res) => {
     const users = await prisma.user.findMany({

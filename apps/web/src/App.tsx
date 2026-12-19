@@ -977,7 +977,7 @@ function Login() {
     </main>
   );
 }
-type NavigationIcon = 'device' | 'send' | 'template' | 'automation' | 'poll' | 'submission' | 'faq' | 'users' | 'logout';
+type NavigationIcon = 'device' | 'send' | 'template' | 'automation' | 'poll' | 'submission' | 'faq' | 'users' | 'logout' | 'settings';
 function NavigationGlyph({ icon }: { icon: NavigationIcon }) {
   const paths: Record<NavigationIcon, React.ReactNode> = {
     device: (
@@ -1035,6 +1035,12 @@ function NavigationGlyph({ icon }: { icon: NavigationIcon }) {
         <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
       </>
     ),
+    settings: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="m19.4 15 .1.1a1.7 1.7 0 1 1-2.4 2.4L17 17.4a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 1 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 1 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 1 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 1 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z" />
+      </>
+    ),
   };
   return (
     <svg
@@ -1054,7 +1060,6 @@ function NavigationGlyph({ icon }: { icon: NavigationIcon }) {
 
 function Shell({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
   const [isAdmin, setIsAdmin] = useState(admin);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
@@ -1064,15 +1069,6 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
         .catch(() => {});
     else setIsAdmin(true);
   }, [admin]);
-  useEffect(() => setMobileSidebarOpen(false), [location.pathname]);
-  useEffect(() => {
-    if (!mobileSidebarOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileSidebarOpen(false);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [mobileSidebarOpen]);
   async function logout() {
     await request('/auth/logout', { method: 'POST' });
     navigate('/login');
@@ -1081,27 +1077,24 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
   const links: { to: string; label: string; icon: NavigationIcon }[] = [
     { to: '/dashboard', label: 'Device', icon: 'device' },
     { to: '/send', label: 'Kirim pesan', icon: 'send' },
-    { to: '/templates', label: 'Template', icon: 'template' },
     { to: '/automation', label: 'Auto-reply', icon: 'automation' },
+    { to: '/templates', label: 'Template', icon: 'template' },
     { to: '/polls', label: 'Polling', icon: 'poll' },
     { to: '/submissions', label: 'Submission', icon: 'submission' },
     { to: '/faqs', label: 'Alur percakapan', icon: 'faq' },
+    { to: '/settings', label: 'Pengaturan', icon: 'settings' },
   ];
+  const mobileLinks = [
+    { to: '/dashboard', label: 'Beranda', icon: 'device' as const },
+    { to: '/send', label: 'Kirim pesan', icon: 'send' as const },
+    { to: '/automation', label: 'Auto reply', icon: 'automation' as const },
+    { to: '/templates', label: 'Template', icon: 'template' as const },
+    { to: '/settings', label: 'Pengaturan', icon: 'settings' as const },
+  ];
+  const settingsPaths = ['/settings', '/polls', '/submissions', '/faqs', '/admin'];
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button
-          className="mobile-nav-toggle"
-          type="button"
-          aria-label={mobileSidebarOpen ? 'Tutup navigasi' : 'Buka navigasi'}
-          aria-expanded={mobileSidebarOpen}
-          aria-controls="primary-sidebar"
-          onClick={() => setMobileSidebarOpen((open) => !open)}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            {mobileSidebarOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
-          </svg>
-        </button>
         <Link to="/dashboard" className="wordmark">
           <span className="wordmark-icon">
             <img src={CampusLogo} alt="" aria-hidden="true" />
@@ -1116,18 +1109,7 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
         </button>
       </header>
       <div className="layout">
-        {mobileSidebarOpen && (
-          <button
-            className="sidebar-backdrop"
-            type="button"
-            aria-label="Tutup navigasi"
-            onClick={() => setMobileSidebarOpen(false)}
-          />
-        )}
-        <aside
-          className={`sidebar${mobileSidebarOpen ? ' is-open' : ''}`}
-          id="primary-sidebar"
-        >
+        <aside className="sidebar">
           <span className="eyebrow">WORKSPACE</span>
           {links.map(({ to, label, icon }) => (
             <NavLink
@@ -1136,7 +1118,6 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
               end={to === '/dashboard'}
               aria-label={label}
               title={label}
-              onClick={() => setMobileSidebarOpen(false)}
             >
               <NavigationGlyph icon={icon} />
               <span>{label}</span>
@@ -1149,7 +1130,6 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
                 to="/admin"
                 aria-label="Pengguna"
                 title="Pengguna"
-                onClick={() => setMobileSidebarOpen(false)}
               >
                 <NavigationGlyph icon="users" />
                 <span>Pengguna</span>
@@ -1164,19 +1144,19 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
         <main className="content">{children}</main>
       </div>
       <nav className="bottom-nav">
-        {links.map(({ to, label, icon }) => (
-          <NavLink key={to} to={to} end={to === '/dashboard'}>
+        {mobileLinks.map(({ to, label, icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/dashboard'}
+            className={({ isActive }) =>
+              isActive || (to === '/settings' && settingsPaths.includes(location.pathname)) ? 'active' : ''
+            }
+          >
             <NavigationGlyph icon={icon} />
             <span>{label}</span>
           </NavLink>
         ))}
-        {showAdmin && (
-          <NavLink to="/admin">
-            <NavigationGlyph icon="users" />
-            <span>Admin</span>
-          </NavLink>
-        )}
-        <button onClick={() => void logout()}>Keluar</button>
       </nav>
     </div>
   );
@@ -3208,12 +3188,75 @@ function AdminDashboard() {
     </Shell>
   );
 }
+function SettingsPage() {
+  type ProfileSummary = {
+    role: string;
+    username: string;
+    name: string;
+    workspace_id: string;
+  };
+  const [profile, setProfile] = useState<ProfileSummary | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    void request<ProfileSummary>('/auth/me')
+      .then(setProfile)
+      .catch((cause) => setError(cause instanceof Error ? cause.message : 'Profil tidak dapat dimuat.'));
+  }, []);
+  const settingsLinks = [
+    { to: '/polls', label: 'Polling', detail: 'Kelola polling dan pilihan jawaban.', icon: 'poll' as const },
+    { to: '/submissions', label: 'Submission', detail: 'Lihat formulir dan data submission.', icon: 'submission' as const },
+    { to: '/faqs', label: 'Alur percakapan', detail: 'Atur FAQ dan alur balasan bertingkat.', icon: 'faq' as const },
+    ...(profile?.role === 'admin'
+      ? [{ to: '/admin', label: 'Pengguna', detail: 'Kelola akun dan akses workspace.', icon: 'users' as const }]
+      : []),
+  ];
+  return (
+    <Shell>
+      <main>
+        <div className="page-heading">
+          <div>
+            <p className="eyebrow">WORKSPACE</p>
+            <h1>Pengaturan</h1>
+            <p className="muted">Profil akun dan pengaturan operasional workspace.</p>
+          </div>
+        </div>
+        <section className="settings-page-grid">
+          <Card className="settings-profile-card">
+            <div className="settings-profile-heading">
+              <span className="settings-profile-avatar"><NavigationGlyph icon="users" /></span>
+              <div>
+                <span className="eyebrow">PROFIL &amp; AKUN</span>
+                <h2>{profile?.name || profile?.username || 'Memuat profil…'}</h2>
+                {profile && <p className="muted">@{profile.username} · {profile.role === 'admin' ? 'Administrator' : 'Pengguna'}</p>}
+              </div>
+            </div>
+            <div className="settings-profile-workspace">
+              <span>Workspace</span>
+              <strong>{profile?.workspace_id ?? '—'}</strong>
+            </div>
+            {error && <p className="error-text">{error}</p>}
+          </Card>
+          <div className="settings-shortcuts">
+            {settingsLinks.map(({ to, label, detail, icon }) => (
+              <Link key={to} to={to} className="settings-shortcut">
+                <span className="settings-shortcut-icon"><NavigationGlyph icon={icon} /></span>
+                <span className="settings-shortcut-copy"><strong>{label}</strong><small>{detail}</small></span>
+                <span className="settings-shortcut-arrow" aria-hidden="true">›</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </main>
+    </Shell>
+  );
+}
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
       <Route path="/integration" element={<ProtectedRoute><ApiIntegrationPage /></ProtectedRoute>} />
       <Route path="/send" element={<ProtectedRoute><SendMessagePage /></ProtectedRoute>} />
       <Route path="/templates" element={<ProtectedRoute><TemplatesPage /></ProtectedRoute>} />
