@@ -2084,28 +2084,49 @@ function TemplatesPage({ admin = false }: { admin?: boolean }) {
       setError(cause instanceof Error ? cause.message : 'Gagal menghapus template.');
     }
   }
+  const placeholderCount = templates.reduce(
+    (total, template) => total + (template.content.match(/\{\{\s*[^}]+\s*\}\}/g)?.length ?? 0),
+    0,
+  );
   return (
     <Shell admin={admin}>
-      <div className="page-heading">
+      <div className="page-heading template-heading">
         <div>
-          <p className="eyebrow">WORKSPACE</p>
+          <p className="eyebrow">WORKSPACE / MESSAGING</p>
           <h1>Template pesan</h1>
-          <p className="muted">Simpan teks yang sering digunakan saat mengirim pesan.</p>
+          <p className="muted">Pustaka pesan siap pakai untuk komunikasi yang konsisten.</p>
         </div>
         <Button onClick={openCreate}>Buat template</Button>
       </div>
       {error && <ToastNotice key={error} message={error} />}
-      <Card className="users-card">
+      <section className="template-overview responder-card">
+        <div className="template-overview-icon"><NavigationGlyph icon="template" /></div>
+        <div className="template-overview-copy">
+          <span className="template-overline">PUSTAKA PESAN</span>
+          <h2>Pesan konsisten, lebih cepat dikirim</h2>
+          <p>Simpan format pesan dan gunakan placeholder seperti {'{{name}}'} untuk personalisasi.</p>
+        </div>
+        <div className="template-overview-stats">
+          <span><strong>{templates.length}</strong> template</span>
+          <span><strong>{placeholderCount}</strong> placeholder</span>
+        </div>
+      </section>
+      <Card className="users-card responder-card template-library-card">
         <div className="section-heading">
-          <h2>Template tersimpan</h2>
-          <span>{templates.length} template</span>
+          <div><h2>Template tersimpan</h2><p className="muted">Kelola dan perbarui pesan yang digunakan workspace.</p></div>
+          <span className="template-count">{templates.length} template</span>
         </div>
         {templates.length ? (
           templates.map((template) => (
-            <div className="template-row" key={template.id}>
-              <div>
-                <b>{template.name}</b>
+            <div className="template-row template-library-item" key={template.id}>
+              <div className="template-row-icon"><NavigationGlyph icon="template" /></div>
+              <div className="template-library-copy">
+                <div className="template-library-title">
+                  <b>{template.name}</b>
+                  {template.content.includes('{{') && <span className="template-variable-badge">Personalizable</span>}
+                </div>
                 <p>{template.content}</p>
+                <small>{template.content.length} karakter{template.content.includes('{{') ? ' · Menggunakan placeholder' : ''}</small>
               </div>
               <div className="form-actions">
                 <Button className="secondary compact" onClick={() => edit(template)}>
