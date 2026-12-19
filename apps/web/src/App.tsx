@@ -1054,6 +1054,8 @@ function NavigationGlyph({ icon }: { icon: NavigationIcon }) {
 
 function Shell({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
   const [isAdmin, setIsAdmin] = useState(admin);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
     if (!admin)
@@ -1062,6 +1064,15 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
         .catch(() => {});
     else setIsAdmin(true);
   }, [admin]);
+  useEffect(() => setMobileSidebarOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileSidebarOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileSidebarOpen]);
   async function logout() {
     await request('/auth/logout', { method: 'POST' });
     navigate('/login');
@@ -1079,6 +1090,18 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
   return (
     <div className="app-shell">
       <header className="topbar">
+        <button
+          className="mobile-nav-toggle"
+          type="button"
+          aria-label={mobileSidebarOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+          aria-expanded={mobileSidebarOpen}
+          aria-controls="primary-sidebar"
+          onClick={() => setMobileSidebarOpen((open) => !open)}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            {mobileSidebarOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
+          </svg>
+        </button>
         <Link to="/dashboard" className="wordmark">
           <span className="wordmark-icon">
             <img src={CampusLogo} alt="" aria-hidden="true" />
@@ -1093,10 +1116,28 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
         </button>
       </header>
       <div className="layout">
-        <aside className="sidebar">
+        {mobileSidebarOpen && (
+          <button
+            className="sidebar-backdrop"
+            type="button"
+            aria-label="Tutup navigasi"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+        )}
+        <aside
+          className={`sidebar${mobileSidebarOpen ? ' is-open' : ''}`}
+          id="primary-sidebar"
+        >
           <span className="eyebrow">WORKSPACE</span>
           {links.map(({ to, label, icon }) => (
-            <NavLink key={to} to={to} end={to === '/dashboard'} aria-label={label} title={label}>
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/dashboard'}
+              aria-label={label}
+              title={label}
+              onClick={() => setMobileSidebarOpen(false)}
+            >
               <NavigationGlyph icon={icon} />
               <span>{label}</span>
             </NavLink>
@@ -1104,7 +1145,12 @@ function Shell({ children, admin = false }: { children: React.ReactNode; admin?:
           {showAdmin && (
             <>
               <span className="eyebrow admin-menu-label">ADMIN</span>
-              <NavLink to="/admin" aria-label="Pengguna" title="Pengguna">
+              <NavLink
+                to="/admin"
+                aria-label="Pengguna"
+                title="Pengguna"
+                onClick={() => setMobileSidebarOpen(false)}
+              >
                 <NavigationGlyph icon="users" />
                 <span>Pengguna</span>
               </NavLink>
